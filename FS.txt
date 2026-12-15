@@ -1,0 +1,754 @@
+================================================================================
+100% OFFLINE PRACTICALS GUIDE, SOFTWARE, FILE PATHS & CODE (NO VITE)
+================================================================================
+
+OFFLINE GUARANTEE RULES:
+1. No online CDN links are used in the offline-safe setup below.
+2. For React browser practicals (P4 & P6), save `react.development.js` and
+   `react-dom.development.js` locally in the same folder while online once,
+   and keep those two files in the folder. After that, everything works offline.
+3. For Node/Express/Mongoose/JWT practicals (P2, P7, P8, P9 backend):
+   Run `npm install` once while online so `node_modules` is saved locally.
+   After that, run with `node <file>.js` completely offline.
+4. For MongoDB (P8 & P9):
+   Use local MongoDB server at `mongodb://127.0.0.1:27017/<dbname>` (no cloud/Atlas).
+
+PREREQUISITES (INSTALL ONCE):
+- Node.js (LTS) -> Check: node -v && npm -v
+- MongoDB Community Server (Local service running on 127.0.0.1:27017)
+- Web Browser (Chrome / Edge / Firefox) & Code Editor (VS Code)
+- Optional API tester: Postman / Thunder Client / curl
+
+PRACTICAL-WISE SOFTWARE SUMMARY:
+- P1 (JS Calculator):        Browser + VS Code
+- P2 (Express GET/POST/DEL): Node.js + VS Code + Browser / Postman / curl
+- P3 (DOM To-Do & Login):    Browser + VS Code
+- P4 (React Props List):     Browser + VS Code + local react/react-dom js files
+- P5 (HTML5 Portfolio/Form): Browser + VS Code
+- P6 (React State CRUD):     Browser + VS Code + local react/react-dom js files
+- P7 (Student REST API):     Node.js + VS Code + Browser / Postman / curl
+- P8 (Express + Mongoose):   Node.js + Local MongoDB Server + VS Code + Postman / curl
+- P9 (Backend + Auth + UI):  Node.js + Local MongoDB Server + VS Code + Browser
+
+FOLDER TREE (GITHUB REPO LAYOUT):
+web-practicals/
+├── p1-calculator/
+│   └── index.html
+├── p2-express/
+│   ├── package.json
+│   └── server.js
+├── p3-todo-login/
+│   └── todo-login.html
+├── p4-products/
+│   ├── react.development.js
+│   ├── react-dom.development.js
+│   └── products.html
+├── p5-portfolio/
+│   └── portfolio.html
+├── p6-crud/
+│   ├── react.development.js
+│   ├── react-dom.development.js
+│   └── task-crud.html
+├── p7-students/
+│   ├── package.json
+│   └── studentApi.js
+├── p8-mongoose/
+│   ├── package.json
+│   └── dbServer.js
+└── p9-app/
+    ├── backend/
+    │   ├── package.json
+    │   └── server.js
+    └── frontend/
+        └── index.html
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 1: CALCULATOR USING JAVASCRIPT (100% OFFLINE)
+--------------------------------------------------------------------------------
+Software Required: Web Browser + Code Editor (VS Code)
+Target File Path: p1-calculator/index.html
+Packages Required: None
+Setup & Run:
+1. Save as `p1-calculator/index.html` and open in browser offline.
+
+--- p1-calculator/index.html ---
+<!DOCTYPE html>
+<html>
+<head>
+  <title>JS Calculator</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    input, select, button { padding: 8px; margin: 4px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h2>Simple Calculator</h2>
+  <input type="number" id="n1" placeholder="Number 1">
+  <select id="op">
+    <option value="+">+</option>
+    <option value="-">-</option>
+    <option value="*">*</option>
+    <option value="/">/</option>
+  </select>
+  <input type="number" id="n2" placeholder="Number 2">
+  <button onclick="calc()">Calculate</button>
+  <h3 id="res">Result: </h3>
+
+  <script>
+    function calc() {
+      const a = parseFloat(document.getElementById("n1").value);
+      const b = parseFloat(document.getElementById("n2").value);
+      const op = document.getElementById("op").value;
+      let ans = 0;
+      if (isNaN(a) || isNaN(b)) {
+        document.getElementById("res").innerText = "Result: Enter both numbers";
+        return;
+      }
+      if (op === "+") ans = a + b;
+      else if (op === "-") ans = a - b;
+      else if (op === "*") ans = a * b;
+      else if (op === "/") ans = b !== 0 ? a / b : "Cannot divide by zero";
+      document.getElementById("res").innerText = "Result: " + ans;
+    }
+  </script>
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 2: EXPRESS SERVER WITH GET, POST, DELETE ROUTES (100% OFFLINE AFTER NPM INSTALL)
+--------------------------------------------------------------------------------
+Software Required: Node.js + VS Code + Browser / Postman / curl
+Target File Path: p2-express/server.js
+Packages Required: express
+Setup & Run:
+1. mkdir p2-express && cd p2-express
+2. npm init -y && npm install express
+3. Save code in `p2-express/server.js` and run offline: node server.js
+4. Test on http://localhost:3000/items
+
+--- p2-express/server.js ---
+const express = require("express");
+const app = express();
+app.use(express.json());
+
+let items = [{ id: 1, name: "Pen" }];
+let nextId = 2;
+
+app.get("/items", (req, res) => {
+  res.json(items);
+});
+
+app.post("/items", (req, res) => {
+  const newItem = { id: nextId++, name: req.body.name };
+  items.push(newItem);
+  res.status(201).json(newItem);
+});
+
+app.delete("/items/:id", (req, res) => {
+  const id = Number(req.params.id);
+  items = items.filter((item) => item.id !== id);
+  res.json({ message: "Deleted", id });
+});
+
+app.listen(3000, () => console.log("Server running on http://localhost:3000"));
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 3: TO-DO LIST (DOM: ADD, DELETE, MARK) + LOGIN FORM VALIDATION (100% OFFLINE)
+--------------------------------------------------------------------------------
+Software Required: Web Browser + Code Editor (VS Code)
+Target File Path: p3-todo-login/todo-login.html
+Packages Required: None
+Setup & Run:
+1. Save as `p3-todo-login/todo-login.html` and open in browser offline.
+
+--- p3-todo-login/todo-login.html ---
+<!DOCTYPE html>
+<html>
+<head>
+  <title>To-Do & Login Validation</title>
+  <style>
+    body { font-family: Arial; margin: 30px; }
+    .done { text-decoration: line-through; color: gray; }
+    li { margin: 6px 0; }
+    .err { color: red; }
+    .ok { color: green; }
+  </style>
+</head>
+<body>
+  <h2>To-Do List</h2>
+  <input type="text" id="taskInput" placeholder="Enter task">
+  <button onclick="addTask()">Add</button>
+  <ul id="taskList"></ul>
+
+  <hr>
+
+  <h2>Login Form</h2>
+  <form onsubmit="return validateLogin()">
+    <input type="text" id="email" placeholder="Email"><br><br>
+    <input type="password" id="pass" placeholder="Password (min 6 chars)"><br><br>
+    <button type="submit">Login</button>
+  </form>
+  <p id="msg"></p>
+
+  <script>
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();
+      if (!text) return alert("Enter a task!");
+
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.innerText = text;
+      span.onclick = () => span.classList.toggle("done");
+
+      const delBtn = document.createElement("button");
+      delBtn.innerText = "Delete";
+      delBtn.style.marginLeft = "10px";
+      delBtn.onclick = () => li.remove();
+
+      li.appendChild(span);
+      li.appendChild(delBtn);
+      document.getElementById("taskList").appendChild(li);
+      input.value = "";
+    }
+
+    function validateLogin() {
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("pass").value;
+      const msg = document.getElementById("msg");
+
+      if (!email.includes("@") || !email.includes(".")) {
+        msg.className = "err";
+        msg.innerText = "Please enter a valid email.";
+        return false;
+      }
+      if (pass.length < 6) {
+        msg.className = "err";
+        msg.innerText = "Password must be at least 6 characters.";
+        return false;
+      }
+      msg.className = "ok";
+      msg.innerText = "Login valid!";
+      return false;
+    }
+  </script>
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 4: REACT COMPONENT TO DISPLAY PRODUCTS USING PROPS (100% OFFLINE, NO VITE)
+--------------------------------------------------------------------------------
+Software Required: Web Browser + VS Code + local `react.development.js` & `react-dom.development.js`
+Target File Path: p4-products/products.html
+Packages Required: None (uses local React JS files in p4-products/)
+Setup & Run:
+1. Place `react.development.js` and `react-dom.development.js` inside `p4-products/`.
+2. Save code as `p4-products/products.html` and open in browser offline.
+
+--- p4-products/products.html ---
+<!DOCTYPE html>
+<html>
+<head>
+  <title>React Products Props</title>
+  <script src="./react.development.js"></script>
+  <script src="./react-dom.development.js"></script>
+</head>
+<body style="font-family: Arial; padding: 20px;">
+  <div id="root"></div>
+
+  <script>
+    const e = React.createElement;
+
+    function ProductCard(props) {
+      return e(
+        "div",
+        { style: { border: "1px solid #ccc", padding: "10px", margin: "8px 0" } },
+        e("h3", null, props.name),
+        e("p", null, "Category: " + props.category),
+        e("strong", null, "Price: Rs." + props.price)
+      );
+    }
+
+    function ProductList(props) {
+      return e(
+        "div",
+        null,
+        props.products.map((item) =>
+          e(ProductCard, {
+            key: item.id,
+            name: item.name,
+            category: item.category,
+            price: item.price
+          })
+        )
+      );
+    }
+
+    function App() {
+      const products = [
+        { id: 1, name: "Mouse", price: 599, category: "Electronics" },
+        { id: 2, name: "Notebook", price: 120, category: "Stationery" },
+        { id: 3, name: "Bottle", price: 299, category: "Accessories" }
+      ];
+      return e("div", null, e("h2", null, "Products"), e(ProductList, { products }));
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+  </script>
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 5: PERSONAL PORTFOLIO (HTML5 TAGS) + RESPONSIVE FORM (100% OFFLINE)
+--------------------------------------------------------------------------------
+Software Required: Web Browser + Code Editor (VS Code)
+Target File Path: p5-portfolio/portfolio.html
+Packages Required: None
+Setup & Run:
+1. Save as `p5-portfolio/portfolio.html` and open in browser offline.
+
+--- p5-portfolio/portfolio.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; line-height: 1.5; }
+    header, footer { background: #222; color: #fff; padding: 15px; }
+    nav a { color: #90caf9; margin-right: 12px; text-decoration: none; }
+    main { padding: 20px; max-width: 800px; margin: auto; }
+    form { display: flex; flex-direction: column; gap: 10px; max-width: 450px; }
+    input, textarea, button { padding: 8px; font-size: 15px; width: 100%; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Student Portfolio</h1>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="about">
+      <h2>About Me</h2>
+      <p>MCA student interested in web development, Python, and embedded systems.</p>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <article>
+        <h3>Task Manager App</h3>
+        <p>Built with JavaScript and HTML5.</p>
+      </article>
+    </section>
+
+    <section id="contact">
+      <h2>Contact Form</h2>
+      <form onsubmit="alert('Form submitted!'); return false;">
+        <label for="fullname">Full Name:</label>
+        <input type="text" id="fullname" name="fullname" required minlength="2">
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="phone">Phone (10 digits):</label>
+        <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required>
+
+        <label for="age">Age:</label>
+        <input type="number" id="age" name="age" min="15" max="100" required>
+
+        <label for="msg">Message:</label>
+        <textarea id="msg" name="msg" rows="3" required></textarea>
+
+        <button type="submit">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Student Portfolio</p>
+  </footer>
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 6: MINI CRUD APP (TASK MANAGER) USING useState (100% OFFLINE, NO VITE)
+--------------------------------------------------------------------------------
+Software Required: Web Browser + VS Code + local `react.development.js` & `react-dom.development.js`
+Target File Path: p6-crud/task-crud.html
+Packages Required: None (uses local React JS files in p6-crud/)
+Setup & Run:
+1. Place `react.development.js` and `react-dom.development.js` inside `p6-crud/`.
+2. Save code as `p6-crud/task-crud.html` and open in browser offline.
+
+--- p6-crud/task-crud.html ---
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Manager CRUD</title>
+  <script src="./react.development.js"></script>
+  <script src="./react-dom.development.js"></script>
+</head>
+<body style="font-family: Arial; padding: 20px;">
+  <div id="root"></div>
+
+  <script>
+    const e = React.createElement;
+    const { useState } = React;
+
+    function App() {
+      const [tasks, setTasks] = useState([{ id: 1, title: "Study JS" }]);
+      const [text, setText] = useState("");
+      const [editId, setEditId] = useState(null);
+
+      function handleSave(ev) {
+        ev.preventDefault();
+        if (!text.trim()) return;
+        if (editId !== null) {
+          setTasks(tasks.map((t) => (t.id === editId ? { ...t, title: text } : t)));
+          setEditId(null);
+        } else {
+          setTasks([...tasks, { id: Date.now(), title: text }]);
+        }
+        setText("");
+      }
+
+      function handleEdit(task) {
+        setEditId(task.id);
+        setText(task.title);
+      }
+
+      function handleDelete(id) {
+        setTasks(tasks.filter((t) => t.id !== id));
+      }
+
+      return e(
+        "div",
+        null,
+        e("h2", null, "Task Manager (CRUD)"),
+        e(
+          "form",
+          { onSubmit: handleSave },
+          e("input", {
+            value: text,
+            onChange: (ev) => setText(ev.target.value),
+            placeholder: "Enter task"
+          }),
+          " ",
+          e("button", { type: "submit" }, editId !== null ? "Update" : "Add")
+        ),
+        e(
+          "ul",
+          null,
+          tasks.map((t) =>
+            e(
+              "li",
+              { key: t.id, style: { marginTop: "8px" } },
+              t.title,
+              " ",
+              e("button", { onClick: () => handleEdit(t) }, "Edit"),
+              " ",
+              e("button", { onClick: () => handleDelete(t.id) }, "Delete")
+            )
+          )
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+  </script>
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 7: RESTFUL API FOR STUDENT RECORDS (100% OFFLINE AFTER NPM INSTALL)
+--------------------------------------------------------------------------------
+Software Required: Node.js + VS Code + Browser / Postman / curl
+Target File Path: p7-students/studentApi.js
+Packages Required: express
+Setup & Run:
+1. mkdir p7-students && cd p7-students
+2. npm init -y && npm install express
+3. Save code in `p7-students/studentApi.js` and run offline: node studentApi.js
+
+--- p7-students/studentApi.js ---
+const express = require("express");
+const app = express();
+app.use(express.json());
+
+let students = [
+  { id: 1, name: "Amit", course: "MCA", marks: 85 }
+];
+let nextId = 2;
+
+app.get("/students", (req, res) => res.json(students));
+
+app.get("/students/:id", (req, res) => {
+  const s = students.find((st) => st.id === Number(req.params.id));
+  if (!s) return res.status(404).json({ error: "Student not found" });
+  res.json(s);
+});
+
+app.post("/students", (req, res) => {
+  const { name, course, marks } = req.body;
+  const newStudent = { id: nextId++, name, course, marks };
+  students.push(newStudent);
+  res.status(201).json(newStudent);
+});
+
+app.put("/students/:id", (req, res) => {
+  const s = students.find((st) => st.id === Number(req.params.id));
+  if (!s) return res.status(404).json({ error: "Student not found" });
+  Object.assign(s, req.body);
+  res.json(s);
+});
+
+app.delete("/students/:id", (req, res) => {
+  students = students.filter((st) => st.id !== Number(req.params.id));
+  res.json({ message: "Student deleted" });
+});
+
+app.listen(4000, () => console.log("Student API running on http://localhost:4000"));
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 8: CONNECT EXPRESS BACKEND TO MONGODB USING MONGOOSE (100% OFFLINE)
+--------------------------------------------------------------------------------
+Software Required: Node.js + Local MongoDB Server + VS Code + Postman / curl
+Target File Path: p8-mongoose/dbServer.js
+Packages Required: express, mongoose
+Setup & Run:
+1. Ensure local MongoDB service is running on 127.0.0.1:27017.
+2. mkdir p8-mongoose && cd p8-mongoose
+3. npm init -y && npm install express mongoose
+4. Save code in `p8-mongoose/dbServer.js` and run offline: node dbServer.js
+
+--- p8-mongoose/dbServer.js ---
+const express = require("express");
+const mongoose = require("mongoose");
+const app = express();
+app.use(express.json());
+
+mongoose
+  .connect("mongodb://127.0.0.1:27017/collegeDB")
+  .then(() => console.log("Connected to Local MongoDB"))
+  .catch((err) => console.error("DB Error:", err));
+
+const NoteSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  content: String
+});
+const Note = mongoose.model("Note", NoteSchema);
+
+app.post("/notes", async (req, res) => {
+  const note = await Note.create(req.body);
+  res.status(201).json(note);
+});
+
+app.get("/notes", async (req, res) => {
+  const notes = await Note.find();
+  res.json(notes);
+});
+
+app.listen(3001, () => console.log("Server on http://localhost:3001"));
+
+
+--------------------------------------------------------------------------------
+PRACTICAL 9: CRUD APP + JWT AUTH & LOGIN API ROUTE (100% OFFLINE, NO VITE)
+--------------------------------------------------------------------------------
+Software Required: Node.js + Local MongoDB Server + VS Code + Browser
+Target File Paths:
+- Backend:  p9-app/backend/server.js
+- Frontend: p9-app/frontend/index.html
+Packages Required (Backend): express, mongoose, jsonwebtoken, bcryptjs, cors
+Packages Required (Frontend): None (plain HTML + JS calling localhost:5000)
+Setup & Run:
+1. Start local MongoDB (127.0.0.1:27017).
+2. Backend:
+   mkdir -p p9-app/backend && cd p9-app/backend
+   npm init -y && npm install express mongoose jsonwebtoken bcryptjs cors
+   Save backend code in `p9-app/backend/server.js` and run offline: node server.js (:5000)
+3. Frontend:
+   Save frontend code in `p9-app/frontend/index.html` and open in browser offline.
+
+--- p9-app/backend/server.js ---
+const express = require("express");
+const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const cors = require("cors");
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+const SECRET = "my_local_jwt_secret_key";
+
+mongoose.connect("mongodb://127.0.0.1:27017/notesAuthDB")
+  .then(() => console.log("MongoDB connected"));
+
+const User = mongoose.model("User", new mongoose.Schema({
+  email: { type: String, unique: true, required: true },
+  password: { type: String, required: true }
+}));
+
+const Note = mongoose.model("Note", new mongoose.Schema({
+  userId: String,
+  title: String,
+  body: String
+}));
+
+app.post("/api/register", async (req, res) => {
+  const hashedPassword = await bcrypt.hash(req.body.password, 8);
+  const user = await User.create({ email: req.body.email, password: hashedPassword });
+  res.status(201).json({ message: "User registered", id: user._id });
+});
+
+app.post("/api/login", async (req, res) => {
+  const user = await User.findOne({ email: req.body.email });
+  if (!user || !(await bcrypt.compare(req.body.password, user.password))) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+  const token = jwt.sign({ userId: user._id }, SECRET, { expiresIn: "1h" });
+  res.json({ token });
+});
+
+function auth(req, res, next) {
+  const header = req.headers.authorization;
+  if (!header) return res.status(401).json({ error: "No token" });
+  const token = header.split(" ")[1];
+  try {
+    req.user = jwt.verify(token, SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid token" });
+  }
+}
+
+app.get("/api/notes", auth, async (req, res) => {
+  const notes = await Note.find({ userId: req.user.userId });
+  res.json(notes);
+});
+
+app.post("/api/notes", auth, async (req, res) => {
+  const note = await Note.create({ ...req.body, userId: req.user.userId });
+  res.status(201).json(note);
+});
+
+app.put("/api/notes/:id", auth, async (req, res) => {
+  const note = await Note.findOneAndUpdate(
+    { _id: req.params.id, userId: req.user.userId },
+    req.body,
+    { new: true }
+  );
+  res.json(note);
+});
+
+app.delete("/api/notes/:id", auth, async (req, res) => {
+  await Note.findOneAndDelete({ _id: req.params.id, userId: req.user.userId });
+  res.json({ message: "Deleted" });
+});
+
+app.listen(5000, () => console.log("API running on http://localhost:5000"));
+
+--- p9-app/frontend/index.html ---
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Notes + JWT Auth</title>
+</head>
+<body style="font-family: Arial; padding: 20px;">
+  <h2>Notes App (JWT Auth)</h2>
+  <div id="authBox">
+    <input id="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="auth('register')">Register</button>
+    <button onclick="auth('login')">Login</button>
+  </div>
+
+  <div id="noteBox" style="display:none; margin-top: 15px;">
+    <button onclick="logout()">Logout</button><br><br>
+    <input id="title" placeholder="Title">
+    <input id="body" placeholder="Body">
+    <button onclick="addNote()">Add Note</button>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    let token = "";
+
+    async function auth(mode) {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("pass").value;
+      const res = await fetch(`${API}/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.token) {
+        token = data.token;
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("noteBox").style.display = "block";
+        loadNotes();
+      } else {
+        alert(data.message || data.error);
+      }
+    }
+
+    function logout() {
+      token = "";
+      document.getElementById("noteBox").style.display = "none";
+      document.getElementById("authBox").style.display = "block";
+    }
+
+    async function loadNotes() {
+      const res = await fetch(`${API}/notes`, {
+        headers: { Authorization: "Bearer " + token }
+      });
+      const notes = await res.json();
+      const ul = document.getElementById("list");
+      ul.innerHTML = "";
+      notes.forEach((n) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<b>${n.title}</b>: ${n.body} <button onclick="delNote('${n._id}')">Delete</button>`;
+        ul.appendChild(li);
+      });
+    }
+
+    async function addNote() {
+      const title = document.getElementById("title").value;
+      const body = document.getElementById("body").value;
+      await fetch(`${API}/notes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ title, body })
+      });
+      document.getElementById("title").value = "";
+      document.getElementById("body").value = "";
+      loadNotes();
+    }
+
+    async function delNote(id) {
+      await fetch(`${API}/notes/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token }
+      });
+      loadNotes();
+    }
+  </script>
+</body>
+</html>
